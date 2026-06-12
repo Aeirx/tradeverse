@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { AlertCircle } from "lucide-react";
 import { apiClient } from "../api/client";
+
+const FIELDS = [
+  { name: "fullName", label: "Full name", type: "text", placeholder: "Ada Lovelace" },
+  { name: "username", label: "Username", type: "text", placeholder: "ada" },
+  { name: "email", label: "Email address", type: "email", placeholder: "ada@tradeverse.ai" },
+  { name: "password", label: "Password", type: "password", placeholder: "••••••••" },
+];
 
 export default function Register() {
   const navigate = useNavigate();
@@ -55,101 +63,77 @@ export default function Register() {
     }
   };
 
+  const inputCls =
+    "w-full px-4 py-2.5 bg-white/[0.04] border border-white/10 rounded-xl text-fg text-sm placeholder:text-dim focus:outline-none focus:border-amber/50 focus:bg-white/[0.06] transition-all";
+
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="bg-white p-8 rounded-xl shadow-lg max-w-md w-full border border-gray-100">
+    <div
+      className="min-h-screen flex items-center justify-center p-4 bg-[#0a0a0f] font-sans"
+      style={{
+        backgroundImage:
+          "radial-gradient(900px 480px at 70% -10%, rgba(242,169,59,.08), transparent 60%), radial-gradient(700px 420px at 10% 110%, rgba(91,141,239,.06), transparent 60%)",
+      }}
+    >
+      <div className="w-full max-w-md backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8 shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] anim-rise">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-gray-800">
-            Join Tradeverse AI
-          </h1>
-          <p className="text-gray-500 text-sm mt-2">
-            Create your $100,000 virtual trading account.
+          <div className="font-display italic font-[420] text-[30px] text-fg">
+            Join Trade
+            <b className="not-italic font-[560] text-amber">verse</b>
+          </div>
+          <p className="text-[13px] text-mut mt-2">
+            Create your <b className="font-mono text-up font-medium">$100,000</b> virtual
+            trading account.
           </p>
         </div>
 
         {error && (
-          <div className="bg-red-50 text-red-500 p-3 rounded-lg text-sm mb-4 text-center">
+          <div className="mb-4 bg-down/10 text-down border border-down/30 p-3 rounded-xl text-sm flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
             {error}
           </div>
         )}
 
         <form onSubmit={handleRegister} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Full Name
-            </label>
-            <input
-              type="text"
-              name="fullName"
-              required
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            />
-          </div>
+          {FIELDS.map((f) => (
+            <div key={f.name}>
+              <label className="block text-[11px] font-medium tracking-[0.12em] uppercase text-mut mb-1.5">
+                {f.label}
+              </label>
+              <input
+                type={f.type}
+                name={f.name}
+                required
+                placeholder={f.placeholder}
+                onChange={handleChange}
+                className={inputCls}
+              />
+            </div>
+          ))}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Username
-            </label>
-            <input
-              type="text"
-              name="username"
-              required
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email Address
-            </label>
-            <input
-              type="email"
-              name="email"
-              required
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
-            <input
-              type="password"
-              name="password"
-              required
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Profile Avatar
+            <label className="block text-[11px] font-medium tracking-[0.12em] uppercase text-mut mb-1.5">
+              Profile avatar
             </label>
             <input
               type="file"
               accept="image/*"
               onChange={handleFileChange}
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+              className="w-full text-sm text-dim bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber/15 file:text-amber hover:file:bg-amber/25 file:cursor-pointer file:transition-colors"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition-colors mt-6"
+            className="w-full h-11 mt-2 rounded-xl border-0 bg-gradient-to-r from-amber to-amber2 text-[#1a1206] font-semibold text-sm tracking-[0.04em] transition-all duration-200 hover:brightness-110 hover:shadow-[0_0_40px_-10px_rgba(242,169,59,0.6)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait cursor-pointer"
           >
-            {loading ? "Creating Vault..." : "Create Account"}
+            {loading ? "Creating vault…" : "Create account"}
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-500 mt-6">
+        <p className="text-center text-[13px] text-dim mt-6">
           Already have an account?{" "}
-          <Link to="/" className="text-blue-600 font-semibold hover:underline">
+          <Link to="/" className="text-amber font-medium hover:underline">
             Sign in here
           </Link>
         </p>

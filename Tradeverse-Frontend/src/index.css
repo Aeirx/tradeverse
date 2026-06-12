@@ -1,2 +1,198 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Tradeverse quant-terminal theme ─────────────────────────────────── */
+@theme {
+  /* palette */
+  --color-ink: #0b0e13;        /* page background */
+  --color-panel: #11151d;      /* card background */
+  --color-panel2: #0e1119;     /* inset card background */
+  --color-term: #0a0c10;       /* terminal background */
+  --color-edge: #222a37;       /* card border */
+  --color-edge2: #2c3543;      /* stronger border */
+  --color-line: #1c2330;       /* hairline border */
+  --color-row: #1a2130;        /* table row divider */
+  --color-hover: #151a24;      /* hover / active surface */
+  --color-fg: #ece9e2;         /* primary text */
+  --color-mut: #7e8795;        /* secondary text */
+  --color-dim: #566070;        /* tertiary text */
+  --color-amber: #f2a93b;      /* brand accent */
+  --color-amber2: #d97f1e;     /* brand accent dark */
+  --color-up: #35c08e;         /* gains */
+  --color-down: #e25c5c;       /* losses */
+  --color-blue: #5b8def;
+  --color-violet: #9a6ff0;
+  --color-termfg: #79c79e;     /* terminal default text */
+
+  /* fonts */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Spline Sans", system-ui, sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #0b0e13;
+  min-height: 100%;
+}
+
+::selection {
+  background: #f2a93b;
+  color: #16100a;
+}
+
+/* range sliders (engine weights, bot config) */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 3px;
+  background: #2c3543;
+  outline: none;
+  width: 100%;
+  margin: 0;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f2a93b;
+  border: 3px solid #0b0e13;
+  box-shadow: 0 0 0 1px #f2a93b;
+  cursor: grab;
+  transition: transform 0.15s;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f2a93b;
+  border: 3px solid #0b0e13;
+  box-shadow: 0 0 0 1px #f2a93b;
+  cursor: grab;
+}
+
+/* scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #2c3543;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ── keyframes ───────────────────────────────────────────────────────── */
+@keyframes tape {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes drawline {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fadein {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes scan {
+  from {
+    background-position: 0 -120%;
+  }
+  to {
+    background-position: 0 220%;
+  }
+}
+@keyframes lfade {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ── animation helpers (use --d for stagger delay) ───────────────────── */
+.anim-rise {
+  opacity: 0;
+  animation: rise 0.6s var(--d, 0.02s) cubic-bezier(0.3, 0, 0.2, 1) forwards;
+}
+.anim-tape {
+  animation: tape 38s linear infinite;
+  will-change: transform;
+}
+.anim-pulse-soft {
+  animation: pulse-soft 2.2s ease-in-out infinite;
+}
+.anim-cursor {
+  animation: pulse-soft 1s steps(2) infinite;
+}
+.anim-lfade {
+  opacity: 0;
+  animation: lfade 0.3s ease forwards;
+}
+.anim-grow {
+  transform-origin: left;
+  animation: grow 1s var(--d, 0.4s) cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+.anim-scan {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(242, 169, 59, 0.06) 48%,
+    rgba(242, 169, 59, 0.13) 50%,
+    rgba(242, 169, 59, 0.06) 52%,
+    transparent 100%
+  );
+  background-size: 100% 240%;
+  animation: scan 3.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
