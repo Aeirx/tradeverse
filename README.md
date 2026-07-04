@@ -17,18 +17,19 @@ The project is intended as a trading education and engineering showcase. It does
 The application is split into three services:
 
 1. **Frontend**: React, Vite, Tailwind CSS, React Router, Axios, and Lucide React.
-2. **Backend**: Node.js, Express, MongoDB, Mongoose, JWT cookies, Redis price caching, and Yahoo Finance market data.
-3. **AI Engine**: Python, FastAPI, Pinecone, Sentence Transformers, FinBERT, Finnhub news, RSI, moving averages, volatility filters, and market-regime heuristics.
+2. **Backend**: Node.js, Express, MongoDB, Mongoose, JWT cookies, Redis price caching, and Finnhub API integrations.
+3. **AI Engine**: Python, FastAPI, Pinecone, Sentence Transformers, FinBERT, Finnhub news, Yahoo Finance (yfinance) for technical indicators, volatility filters, and market-regime heuristics.
 
 ```mermaid
 graph TD
     Client[React Frontend] --> Backend[Express Backend]
-    Client --> AI[FastAPI AI Engine]
+    Backend --> AI[FastAPI AI Engine]
     Backend --> MongoDB[(MongoDB)]
     Backend --> Redis[(Redis Cache)]
-    Backend --> Yahoo[Yahoo Finance]
+    Backend --> Finnhub[Finnhub API]
     AI --> Pinecone[(Pinecone)]
-    AI --> Finnhub[Finnhub]
+    AI --> Finnhub
+    AI --> Yahoo[Yahoo Finance]
 ```
 
 ## Key Features
@@ -60,17 +61,21 @@ Create `.env` files from the provided examples:
 - `Tradeverse-Backend/.env.example`
 - `Tradeverse-AI/.env.example`
 
-Important values include:
+Key variables include:
 
-- `VITE_API_URL`
-- `VITE_AI_URL`
-- `MONGODB_URI`
-- `ACCESS_TOKEN_SECRET`
-- `REFRESH_TOKEN_SECRET`
-- `REDIS_URL`
-- `PINECONE_API_KEY`
-- `FINNHUB_API_KEY`
-- Cloudinary avatar-upload keys
+- **Frontend**:
+  - `VITE_API_URL` (Backend API URL, all AI traffic is proxied here)
+- **Backend**:
+  - `MONGODB_URI` (MongoDB connection string)
+  - `ACCESS_TOKEN_SECRET` / `REFRESH_TOKEN_SECRET` (JWT authentication secrets)
+  - `REDIS_URL` (Redis cache URL for live price caching)
+  - `FINNHUB_API_KEY` (Finnhub API key for live price quotes)
+  - `AI_SERVICE_URL` / `AI_SERVICE_SECRET` (AI Engine endpoint and shared secret)
+  - Cloudinary avatar-upload keys (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`)
+- **AI Engine**:
+  - `PINECONE_API_KEY` (Pinecone API key for news vector search)
+  - `FINNHUB_API_KEY` (Finnhub API key for fetching real-time market news)
+  - `API_SECRET` (Shared secret, must match backend's `AI_SERVICE_SECRET`)
 
 ## Local Setup
 
@@ -121,6 +126,7 @@ uvicorn main:app --host 0.0.0.0 --port 8001
 - `POST /api/v1/users/logout`
 - `POST /api/v1/users/refresh-token`
 - `POST /api/v1/users/wallet/add`
+- `POST /api/v1/users/wallet/withdraw`
 - `GET /api/v1/users/balance`
 
 ### Trading
@@ -131,11 +137,18 @@ uvicorn main:app --host 0.0.0.0 --port 8001
 - `GET /api/v1/trades/portfolio`
 - `GET /api/v1/trades/history`
 
-### AI
+### AI (Proxied through Backend)
 
-- `POST /api/v1/ai/ask`
-- `POST /api/predict` on the FastAPI service
-- `POST /search` on the FastAPI service
+- `POST /api/v1/ai/ask` (Query news memory via Pinecone)
+- `POST /api/v1/ai/predict` (Get ensemble trading recommendation)
+- `GET /api/v1/ai/health` (Upstream connection health and warmup status)
+
+### FastAPI AI Service (Internal API)
+
+- `POST /api/predict` (Ensemble strategy prediction)
+- `POST /search` (Embeds and queries news memory)
+- `GET /` (Liveliness check)
+- `GET /warmup` (Trigger embedding models lazy load)
 
 ## AI Strategy
 
@@ -165,13 +178,21 @@ cd Tradeverse-Backend
 npm test
 ```
 
-Frontend:
+Frontend (Vitest configured; currently contains no test files):
 
 ```bash
 cd Tradeverse-Frontend
 npm run lint
-npm test
-npm run build
+npm test          # Runs vitest; exits with 1 if no tests are found
+npm run build     # Verify typescript and component compilation
+```
+
+AI Engine:
+
+```bash
+cd Tradeverse-AI
+# Run tests inside virtual environment
+pytest tests/ -v
 ```
 
 ## Known Limitations

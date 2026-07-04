@@ -21,3 +21,8 @@ CLAUDE.md
 
 # Generated data files (regenerate via Tradeverse-AI/scripts/data_loader.py)
 *.csv
+
+# Local study/learning material — keep off GitHub
+.studyguide/
+Tradeverse-Study-Guide.pdf
+Tradeverse-Study-Guide.html
