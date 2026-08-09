@@ -1,6 +1,7 @@
 import { Card, Chip, PageHeader } from "../../components/ui/Card";
 import LogPanel from "../../components/LogPanel";
 import { ALL_TARGETS } from "../../constants/markets";
+import { fmtUsd } from "../../lib/format";
 
 export default function Autopilot({
   isBotActive,
@@ -13,9 +14,14 @@ export default function Autopilot({
   setStopLoss,
   takeProfit,
   setTakeProfit,
+  balance,
   logs,
 }) {
   const status = isBotActive ? "scanning targets" : "standing by";
+
+  // The cap only ever trims a position — the engine's risk % of buying power
+  // is what actually sizes it. Spell that out so the two aren't confused.
+  const affordable = Math.min(Number(maxCapital), Math.max(0, Number(balance ?? 0)));
 
   const sliders = [
     {
@@ -26,6 +32,10 @@ export default function Autopilot({
       max: 10000,
       step: 100,
       onChange: setMaxCapital,
+      hint:
+        balance == null
+          ? "ceiling only — the engine's risk % of buying power sets the real size"
+          : `ceiling only — the engine's risk % of your ${fmtUsd(balance)} buying power sets the real size (max ${fmtUsd(affordable)}/trade)`,
     },
     {
       label: "Stop loss",
@@ -125,6 +135,9 @@ export default function Autopilot({
                   value={s.value}
                   onChange={(e) => s.onChange(Number(e.target.value))}
                 />
+                {s.hint ? (
+                  <p className="mt-2 mb-0 text-[11.5px] leading-snug text-faint">{s.hint}</p>
+                ) : null}
               </div>
             ))}
           </div>
@@ -135,7 +148,9 @@ export default function Autopilot({
             target +{takeProfit}%
             <br />
             <span className="text-faint">
-              orders route to the paper book only · auto-pilot never exceeds buying power
+              orders route to the paper book only · auto-pilot never exceeds buying power ·
+              when risk sizing lands below one share, it buys a single share if that still
+              fits the cap
             </span>
           </div>
         </Card>

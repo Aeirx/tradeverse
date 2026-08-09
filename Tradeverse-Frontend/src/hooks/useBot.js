@@ -21,9 +21,11 @@ const formatErrorMessage = (err) =>
  *   1. Risk pass: for every holding, check live P&L vs stopLoss / takeProfit
  *      thresholds. If breached, auto-sell the entire position.
  *   2. Signal pass: for each target symbol, ask the AI for a signal.
- *        - BUY  with confidence > 65%  → size with `kelly_percentage` of
- *          buying power, NOT raw maxCapital. Falls back to maxCapital cap.
- *        - SELL with confidence > 65%  → partial sell of `kelly_percentage`
+ *        - BUY  with confidence > 65%  → size with `risk_pct` of buying
+ *          power, NOT raw maxCapital — maxCapital is only a ceiling. If
+ *          that slice rounds down to zero shares, buy a single share
+ *          provided it fits inside both the ceiling and buying power.
+ *        - SELL with confidence > 65%  → partial sell of `risk_pct`
  *          of the holding (rounded down to >=1 share).
  *
  * Scheduling: a fresh cycle is queued only AFTER the previous one finishes
@@ -149,16 +151,42 @@ export function useBot({
               } else {
                 const wallet = await refreshWallet();
                 const buyingPower = Math.max(0, Number(wallet?.walletBalance ?? 0));
+                const price = Number(livePrice);
+                const cap = Number(maxCapital);
+
+                // Risk sizing is the primary driver: a slice of buying power
+                // chosen by the engine, trimmed by the user's per-trade cap.
                 const riskDollars = (buyingPower * riskPct) / 100;
-                const cappedDollars = Math.min(riskDollars, Number(maxCapital));
-                const qty = Math.max(0, Math.floor(cappedDollars / Number(livePrice)));
+                const cappedDollars = Math.min(riskDollars, cap);
+                let qty = Math.max(0, Math.floor(cappedDollars / price));
+
+                // On a high-priced symbol with a small balance the risk slice
+                // rounds down to zero shares and the bot skips that symbol on
+                // every cycle, forever. Fall back to a single share when one
+                // still fits inside BOTH the per-trade cap and buying power —
+                // the cap is the user's explicit statement of what they are
+                // willing to commit to one trade. Always logged, never silent.
+                const toppedUpToOneShare = qty < 1 && price <= cap && price <= buyingPower;
+                if (toppedUpToOneShare) qty = 1;
+
                 if (qty < 1) {
+                  const blocker =
+                    price > cap
+                      ? `per-trade cap $${cap.toLocaleString()}`
+                      : `buying power $${buyingPower.toFixed(2)}`;
                   addLog(
-                    `> ⏸ ${symbol}: BUY allowance $${cappedDollars.toFixed(2)} below 1 share @ $${Number(livePrice).toFixed(2)}.`
+                    `> ⏸ ${symbol}: 1 share @ $${price.toFixed(2)} exceeds ${blocker} ` +
+                      `(risk ${riskPct}% sized only $${cappedDollars.toFixed(2)}).`
                   );
                 } else {
+                  if (toppedUpToOneShare) {
+                    addLog(
+                      `> ⚠️ ${symbol}: risk ${riskPct}% sized only $${cappedDollars.toFixed(2)} — ` +
+                        `rounding up to 1 share @ $${price.toFixed(2)}, within your $${cap.toLocaleString()} cap.`
+                    );
+                  }
                   addLog(
-                    `> 🟢 BOT EXECUTING BUY: ${qty} share(s) of ${symbol} @ $${Number(livePrice).toFixed(2)} ` +
+                    `> 🟢 BOT EXECUTING BUY: ${qty} share(s) of ${symbol} @ $${price.toFixed(2)} ` +
                       `(risk $${riskDollars.toFixed(2)} capped at $${cappedDollars.toFixed(2)})`
                   );
                   await apiClient.post("/api/v1/trades/buy", { symbol, quantity: qty });

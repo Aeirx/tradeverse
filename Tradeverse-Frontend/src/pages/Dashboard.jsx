@@ -172,6 +172,7 @@ export default function Dashboard() {
             setStopLoss={setStopLoss}
             takeProfit={takeProfit}
             setTakeProfit={setTakeProfit}
+            balance={balance}
             logs={logs}
           />
         )}
