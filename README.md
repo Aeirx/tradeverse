@@ -16,7 +16,7 @@ The project is intended as a trading education and engineering showcase. It does
 
 The application is split into three services:
 
-1. **Frontend**: React, Vite, Tailwind CSS, React Router, Axios, and Lucide React.
+1. **Frontend**: React, Vite, Tailwind CSS v4, React Router, Axios, and Lucide React.
 2. **Backend**: Node.js, Express, MongoDB, Mongoose, JWT cookies, Redis price caching, and Finnhub API integrations.
 3. **AI Engine**: Python, FastAPI, Pinecone, Sentence Transformers, FinBERT, Finnhub news, Yahoo Finance (yfinance) for technical indicators, volatility filters, and market-regime heuristics.
 
@@ -40,18 +40,53 @@ graph TD
 - Weighted average price calculation for repeated buys
 - Trade history and portfolio endpoints
 - Redis-backed live price caching
-- Trading dashboard with chart, holdings, bot controls, and execution log
+- Five-page trading dashboard: overview, markets, portfolio, AI engine, and auto-pilot
+- Light and dark themes with a runtime token system and no flash on load
+- TradingView chart, holdings table, allocation donut, and a live execution log
 - AI signal endpoint combining sentiment and technical indicators
+- Auto-pilot bot with risk-based position sizing, stop-loss, and take-profit guardrails
 - Backend controller tests for core trade behavior
 
 ## Repository Layout
 
 ```text
 Tradeverse-Frontend/   React dashboard
+  src/components/      Layout (TopNav, TickerTape), charts, and UI primitives
+  src/context/         Auth and theme providers
+  src/hooks/           Data layer: wallet, live prices, AI execution, bot
+  src/pages/dashboard/ The five dashboard pages
 Tradeverse-Backend/    Express API and MongoDB models
 Tradeverse-AI/         FastAPI decision engine and market-news scripts
+Tradeverse-AI/notebooks/  Standalone Colab notebooks for model experiments
 docker-compose.yml     Redis-only local helper
 ```
+
+## Frontend Design System
+
+The interface is a warm-paper trading desk in light mode with a fully derived dark
+mode, typeset in DM Sans and JetBrains Mono.
+
+Theming is a three-layer token system rather than scattered hex values:
+
+- Semantic tokens (`--tv-page`, `--tv-card`, `--tv-ink`, `--tv-accent`, ...) are
+  declared in `src/index.css` on `:root`, on `:root[data-theme="dark"]`, and under
+  `prefers-color-scheme: dark`.
+- Tailwind v4 `@theme inline` maps those tokens onto utilities such as `bg-card`,
+  `text-ink`, and `border-line`. The `inline` keyword matters: without it, Tailwind
+  bakes literal colour values into the utilities and runtime theme switching breaks.
+- Components reference utilities only, never raw tokens, so flipping the theme
+  repaints the whole app without a React re-render.
+
+Dark mode is a re-derivation, not an inversion: surfaces step up in lightness for
+elevation, the accent desaturates, and shadows give way to borders.
+
+Two implementation notes worth knowing before editing the UI:
+
+- SVG colours must be applied through a `style` prop. Presentation attributes such
+  as `stroke="var(--tv-up)"` do not resolve CSS variables, so every themed chart
+  sets `style={{ stroke: ... }}` instead.
+- The stored theme is applied by a small inline script in `index.html` before first
+  paint, so a dark preference never flashes light on load.
 
 ## Environment Variables
 
@@ -163,9 +198,36 @@ The AI engine is a heuristic decision system, not a guaranteed market predictor.
 
 The output should be treated as a paper-trading signal for experimentation.
 
+### Auto-pilot Position Sizing
+
+When the bot acts on a BUY signal, the position is sized by the engine's `risk_pct`
+applied to cash buying power, then trimmed by the "Max capital / trade" setting:
+
+```text
+riskDollars   = buyingPower × risk_pct / 100
+cappedDollars = min(riskDollars, maxCapital)
+quantity      = floor(cappedDollars / livePrice)
+```
+
+`maxCapital` is therefore a **ceiling, not a budget** — raising it can only ever trim
+a position, never enlarge one. Because whole shares are the smallest unit, a small
+balance combined with a conservative `risk_pct` can size to zero shares on a
+high-priced symbol. When that happens the bot buys a single share, provided that
+share fits inside both the per-trade cap and available buying power, and logs that it
+did so. Without that fallback the bot skipped such symbols on every cycle
+indefinitely.
+
+Known limitation: sizing uses cash only and ignores the market value of open
+holdings, so an account holding positions is sized more conservatively than a
+pure-equity risk model would suggest.
+
 ## Backtesting
 
-The repository includes `Tradeverse-AI/colab_backtester.py` as a backtesting experiment. Use it to reproduce and update performance claims before adding any specific return or drawdown numbers to a resume.
+The repository includes `Tradeverse-AI/colab_backtester.py` as a backtesting experiment,
+plus `Tradeverse-AI/notebooks/sentiment_backtest_colab.ipynb`, a standalone Colab
+notebook that exercises the FinBERT sentiment model in isolation against historical
+prices with no backend running. Use them to reproduce and update performance claims
+before adding any specific return or drawdown numbers to a resume.
 
 Current limitation: the backtest is educational and should be reviewed for assumptions such as transaction costs, slippage, lookahead bias, and survivorship bias before presenting results as rigorous.
 
@@ -184,7 +246,7 @@ Frontend (Vitest configured; currently contains no test files):
 cd Tradeverse-Frontend
 npm run lint
 npm test          # Runs vitest; exits with 1 if no tests are found
-npm run build     # Verify typescript and component compilation
+npm run build     # Verify the production bundle compiles
 ```
 
 AI Engine:
