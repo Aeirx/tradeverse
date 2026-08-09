@@ -3,6 +3,8 @@ import { useNavigate, Link } from "react-router-dom";
 import { Lock, Mail, AlertCircle } from "lucide-react";
 import { apiClient } from "../api/client";
 import { useAuth } from "../context/useAuth";
+import Logo from "../components/ui/Logo";
+import ThemeToggle from "../components/ui/ThemeToggle";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -28,51 +30,57 @@ export default function Login() {
       navigate("/dashboard");
     } catch (err) {
       console.error("❌ Login Failed:", err);
-      setError(
-        err.response?.data?.message || "Something went wrong connecting to the server."
-      );
+      setError(err.response?.data?.message || "Something went wrong connecting to the server.");
     } finally {
       setLoading(false);
     }
   };
 
   const inputCls =
-    "w-full pl-10 pr-3 py-2.5 bg-white/[0.04] border border-white/10 rounded-xl text-fg text-sm placeholder:text-dim focus:outline-none focus:border-amber/50 focus:bg-white/[0.06] transition-all";
+    "w-full pl-11 pr-4 py-3 bg-subtle border border-line rounded-xl text-ink text-sm placeholder:text-faint focus:outline-none focus:border-accent transition-colors duration-200";
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center p-4 bg-[#0a0a0f] font-sans"
-      style={{
-        backgroundImage:
-          "radial-gradient(900px 480px at 70% -10%, rgba(242,169,59,.08), transparent 60%), radial-gradient(700px 420px at 10% 110%, rgba(91,141,239,.06), transparent 60%)",
-      }}
-    >
-      <div className="w-full max-w-[400px] backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8 shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] anim-rise">
-        <div className="text-center mb-8">
-          <div className="font-display italic font-[420] text-[30px] text-fg">
-            Trade
-            <b className="not-italic font-[560] text-amber">verse</b>
+    <div className="min-h-screen flex flex-col items-center justify-center p-5 bg-page font-sans text-ink transition-colors duration-500">
+      <div className="w-full max-w-[420px] flex justify-between items-center mb-7">
+        <Logo />
+        <ThemeToggle />
+      </div>
+
+      <div className="w-full max-w-[420px] bg-card border border-line rounded-[18px] p-8 anim-rise transition-colors duration-500">
+        <div className="mb-7">
+          <div className="text-[11px] font-medium tracking-[0.18em] uppercase text-faint mb-3">
+            Secure sign-in
           </div>
-          <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-dim mt-2">
-            secure quant terminal
-          </p>
+          <h1 className="text-[32px] font-normal leading-[1.05] tracking-[-0.035em] m-0">
+            Welcome back, <span className="text-accent">trader.</span>
+          </h1>
         </div>
 
         {error && (
-          <div className="mb-4 bg-down/10 text-down border border-down/30 p-3 rounded-xl text-sm flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div
+            role="alert"
+            className="mb-5 bg-soft-down text-down border border-soft-down-line px-4 py-3 rounded-xl text-[13px] flex items-center gap-2.5"
+          >
+            <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
             {error}
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-5">
+        <form onSubmit={handleLogin} className="flex flex-col gap-5">
           <div>
-            <label className="block text-[11px] font-medium tracking-[0.12em] uppercase text-mut mb-1.5">
+            <label
+              htmlFor="login-email"
+              className="block text-[11px] font-medium tracking-[0.14em] uppercase text-muted mb-2"
+            >
               Email address
             </label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-dim pointer-events-none" />
+              <Mail
+                aria-hidden="true"
+                className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-faint pointer-events-none"
+              />
               <input
+                id="login-email"
                 type="email"
                 required
                 className={inputCls}
@@ -84,12 +92,19 @@ export default function Login() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-medium tracking-[0.12em] uppercase text-mut mb-1.5">
+            <label
+              htmlFor="login-password"
+              className="block text-[11px] font-medium tracking-[0.14em] uppercase text-muted mb-2"
+            >
               Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-dim pointer-events-none" />
+              <Lock
+                aria-hidden="true"
+                className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-faint pointer-events-none"
+              />
               <input
+                id="login-password"
                 type="password"
                 required
                 className={inputCls}
@@ -103,19 +118,23 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-11 rounded-xl border-0 bg-gradient-to-r from-amber to-amber2 text-[#1a1206] font-semibold text-sm tracking-[0.04em] transition-all duration-200 hover:brightness-110 hover:shadow-[0_0_40px_-10px_rgba(242,169,59,0.6)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait cursor-pointer"
+            className="w-full h-[50px] mt-1 border-0 cursor-pointer rounded-full bg-ink text-card text-[11.5px] font-bold tracking-[0.14em] uppercase transition-[background-color,color,box-shadow,transform,opacity] duration-200 hover:bg-accent hover:text-white hover:shadow-[0_10px_26px_var(--tv-accent-soft)] active:scale-[0.97] disabled:opacity-60 disabled:cursor-wait disabled:hover:bg-ink disabled:hover:text-card disabled:hover:shadow-none"
           >
-            {loading ? "Connecting…" : "Enter the terminal →"}
+            {loading ? "Connecting…" : "Enter the terminal"}
           </button>
         </form>
 
-        <p className="text-center text-[13px] text-dim mt-6">
+        <p className="text-center text-[13px] text-faint mt-6 mb-0">
           No account yet?{" "}
-          <Link to="/register" className="text-amber font-medium hover:underline">
+          <Link to="/register" className="text-accent font-medium hover:underline">
             Create one
           </Link>
         </p>
       </div>
+
+      <p className="max-w-[420px] w-full text-center font-mono text-[11px] text-faint mt-6">
+        paper trading only — no real money moves
+      </p>
     </div>
   );
 }

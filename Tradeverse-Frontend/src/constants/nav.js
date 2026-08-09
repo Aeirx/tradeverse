@@ -1,10 +1,8 @@
-import { LayoutDashboard, ChartCandlestick, ChartPie, Cpu, Bot } from "lucide-react";
-
-/** Dashboard pages: sidebar label + topbar title + nav icon. */
+/** Dashboard pages: nav label + document/page title. */
 export const PAGES = [
-  { id: "overview", label: "Overview", title: "Command deck", Icon: LayoutDashboard },
-  { id: "markets", label: "Markets", title: "Markets", Icon: ChartCandlestick },
-  { id: "portfolio", label: "Portfolio", title: "Portfolio", Icon: ChartPie },
-  { id: "engine", label: "AI Engine", title: "AI engine", Icon: Cpu },
-  { id: "autopilot", label: "Auto-pilot", title: "Auto-pilot", Icon: Bot },
+  { id: "overview", label: "Overview", title: "Command deck" },
+  { id: "markets", label: "Markets", title: "Markets" },
+  { id: "portfolio", label: "Portfolio", title: "Portfolio" },
+  { id: "engine", label: "AI Engine", title: "AI engine" },
+  { id: "autopilot", label: "Auto-pilot", title: "Auto-pilot" },
 ];

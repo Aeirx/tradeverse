@@ -1,5 +1,4 @@
 import { POPULAR_STOCKS } from "../../constants/markets";
-import { fmtPct } from "../../lib/format";
 
 /**
  * Scrolling ticker tape. Prices fall back to decorative baseline values and
@@ -20,15 +19,18 @@ export default function TickerTape({ livePrices = {} }) {
   const loop = [...items, ...items];
 
   return (
-    <div className="border-b border-line overflow-hidden whitespace-nowrap shrink-0" aria-hidden="true">
-      <div className="inline-flex py-[9px] anim-tape">
+    <div
+      className="border-t border-line-strong overflow-hidden whitespace-nowrap transition-colors duration-500"
+      aria-hidden="true"
+    >
+      <div className="inline-flex py-2 anim-tape">
         {loop.map((t, i) => (
-          <span key={i} className="font-mono text-[12.5px] text-mut mr-[42px]">
-            <b className="text-fg font-medium mr-2">{t.symbol}</b>
+          <span key={i} className="font-mono text-[11.5px] text-faint mr-10">
+            <b className="text-ink font-medium mr-2">{t.symbol}</b>
             {t.price.toFixed(2)}{" "}
             <span className={t.chg >= 0 ? "text-up" : "text-down"}>
               {t.chg >= 0 ? "▲" : "▼"}
-              {fmtPct(Math.abs(t.chg)).replace("+", "")}
+              {Math.abs(t.chg).toFixed(2)}%
             </span>
           </span>
         ))}

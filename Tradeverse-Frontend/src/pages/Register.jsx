@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { AlertCircle } from "lucide-react";
 import { apiClient } from "../api/client";
+import Logo from "../components/ui/Logo";
+import ThemeToggle from "../components/ui/ThemeToggle";
 
 const FIELDS = [
   { name: "fullName", label: "Full name", type: "text", placeholder: "Ada Lovelace" },
@@ -64,42 +66,49 @@ export default function Register() {
   };
 
   const inputCls =
-    "w-full px-4 py-2.5 bg-white/[0.04] border border-white/10 rounded-xl text-fg text-sm placeholder:text-dim focus:outline-none focus:border-amber/50 focus:bg-white/[0.06] transition-all";
+    "w-full px-4 py-3 bg-subtle border border-line rounded-xl text-ink text-sm placeholder:text-faint focus:outline-none focus:border-accent transition-colors duration-200";
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center p-4 bg-[#0a0a0f] font-sans"
-      style={{
-        backgroundImage:
-          "radial-gradient(900px 480px at 70% -10%, rgba(242,169,59,.08), transparent 60%), radial-gradient(700px 420px at 10% 110%, rgba(91,141,239,.06), transparent 60%)",
-      }}
-    >
-      <div className="w-full max-w-md backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8 shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] anim-rise">
-        <div className="text-center mb-8">
-          <div className="font-display italic font-[420] text-[30px] text-fg">
-            Join Trade
-            <b className="not-italic font-[560] text-amber">verse</b>
+    <div className="min-h-screen flex flex-col items-center justify-center p-5 bg-page font-sans text-ink transition-colors duration-500">
+      <div className="w-full max-w-[440px] flex justify-between items-center mb-7">
+        <Logo />
+        <ThemeToggle />
+      </div>
+
+      <div className="w-full max-w-[440px] bg-card border border-line rounded-[18px] p-8 anim-rise transition-colors duration-500">
+        <div className="mb-7">
+          <div className="text-[11px] font-medium tracking-[0.18em] uppercase text-faint mb-3">
+            Open a paper account
           </div>
-          <p className="text-[13px] text-mut mt-2">
-            Create your <b className="font-mono text-up font-medium">$100,000</b> virtual
-            trading account.
+          <h1 className="text-[32px] font-normal leading-[1.05] tracking-[-0.035em] m-0">
+            Start with <span className="text-accent">$100,000.</span>
+          </h1>
+          <p className="text-[13px] text-muted mt-3 mb-0">
+            Virtual capital, real market data. Nothing here touches a real broker.
           </p>
         </div>
 
         {error && (
-          <div className="mb-4 bg-down/10 text-down border border-down/30 p-3 rounded-xl text-sm flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div
+            role="alert"
+            className="mb-5 bg-soft-down text-down border border-soft-down-line px-4 py-3 rounded-xl text-[13px] flex items-center gap-2.5"
+          >
+            <AlertCircle aria-hidden="true" className="w-4 h-4 shrink-0" />
             {error}
           </div>
         )}
 
-        <form onSubmit={handleRegister} className="space-y-4">
+        <form onSubmit={handleRegister} className="flex flex-col gap-4">
           {FIELDS.map((f) => (
             <div key={f.name}>
-              <label className="block text-[11px] font-medium tracking-[0.12em] uppercase text-mut mb-1.5">
+              <label
+                htmlFor={`reg-${f.name}`}
+                className="block text-[11px] font-medium tracking-[0.14em] uppercase text-muted mb-2"
+              >
                 {f.label}
               </label>
               <input
+                id={`reg-${f.name}`}
                 type={f.type}
                 name={f.name}
                 required
@@ -111,29 +120,33 @@ export default function Register() {
           ))}
 
           <div>
-            <label className="block text-[11px] font-medium tracking-[0.12em] uppercase text-mut mb-1.5">
+            <label
+              htmlFor="reg-avatar"
+              className="block text-[11px] font-medium tracking-[0.14em] uppercase text-muted mb-2"
+            >
               Profile avatar
             </label>
             <input
+              id="reg-avatar"
               type="file"
               accept="image/*"
               onChange={handleFileChange}
-              className="w-full text-sm text-dim bg-white/[0.04] border border-white/10 rounded-xl px-4 py-2.5 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber/15 file:text-amber hover:file:bg-amber/25 file:cursor-pointer file:transition-colors"
+              className="w-full text-[13px] text-faint bg-subtle border border-line rounded-xl px-4 py-3 file:mr-4 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:tracking-[0.1em] file:uppercase file:bg-stone file:text-ink hover:file:bg-hover file:cursor-pointer file:transition-colors"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-11 mt-2 rounded-xl border-0 bg-gradient-to-r from-amber to-amber2 text-[#1a1206] font-semibold text-sm tracking-[0.04em] transition-all duration-200 hover:brightness-110 hover:shadow-[0_0_40px_-10px_rgba(242,169,59,0.6)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait cursor-pointer"
+            className="w-full h-[50px] mt-2 border-0 cursor-pointer rounded-full bg-ink text-card text-[11.5px] font-bold tracking-[0.14em] uppercase transition-[background-color,color,box-shadow,transform,opacity] duration-200 hover:bg-accent hover:text-white hover:shadow-[0_10px_26px_var(--tv-accent-soft)] active:scale-[0.97] disabled:opacity-60 disabled:cursor-wait disabled:hover:bg-ink disabled:hover:text-card disabled:hover:shadow-none"
           >
-            {loading ? "Creating vault…" : "Create account"}
+            {loading ? "Creating account…" : "Create account"}
           </button>
         </form>
 
-        <p className="text-center text-[13px] text-dim mt-6">
+        <p className="text-center text-[13px] text-faint mt-6 mb-0">
           Already have an account?{" "}
-          <Link to="/" className="text-amber font-medium hover:underline">
+          <Link to="/" className="text-accent font-medium hover:underline">
             Sign in here
           </Link>
         </p>

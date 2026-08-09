@@ -1,4 +1,5 @@
-import { Card, CardHead, Chip } from "../../components/ui/Card";
+import { Activity, Cpu, Gauge, Wallet } from "lucide-react";
+import { Card, CardHead, Chip, PageHeader, StatCard } from "../../components/ui/Card";
 import LogPanel from "../../components/LogPanel";
 import ConvictionDial from "../../components/charts/ConvictionDial";
 import EquityChart from "../../components/charts/EquityChart";
@@ -30,6 +31,7 @@ export default function Overview({
   const unrealPct = spent > 0 ? (unreal / spent) * 100 : 0;
   const net = (balance ?? 0) + invested;
   const posCount = (portfolio || []).filter((h) => h.stockSymbol && h.quantity > 0).length;
+  const loading = balance === null;
 
   const regime = lastSignal?.regime || null;
   const aiOnline = aiHealth.status === "online";
@@ -37,158 +39,115 @@ export default function Overview({
 
   return (
     <div>
-      {/* page header */}
-      <div className="flex items-end justify-between flex-wrap gap-3.5 mb-[26px] anim-rise" style={{ "--d": "0.02s" }}>
-        <div>
-          <span className="font-mono text-[11px] tracking-[0.22em] uppercase text-dim">
-            Paper portfolio · Live session
-          </span>
-          <h1 className="font-display font-normal text-[clamp(26px,3.4vw,36px)] leading-[1.1] mt-2 mb-0 text-fg">
-            Markets are open, <em className="text-amber">{username || "trader"}.</em>
-          </h1>
-        </div>
-        <Chip tone={regime ? "up" : "neutral"} className="!text-[11.5px] !px-3 !py-[5px]">
-          {regime ? `regime · ${regime.toLowerCase()}` : "regime · run engine"}
-        </Chip>
-      </div>
+      <PageHeader
+        eyebrow="Paper portfolio · live session"
+        lead="Markets are open,"
+        accent={`${username || "trader"}.`}
+        aside={
+          <Chip
+            tone={regime ? "mint" : "stone"}
+            className="!text-[11.5px] !px-4 !py-[9px] flex items-center gap-2"
+          >
+            {regime ? `regime · ${regime.toLowerCase()}` : "regime · run engine"}
+          </Chip>
+        }
+      />
 
       {/* stat cards */}
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(225px,1fr))] gap-[18px]">
-        <Card delay={0.08} className="p-[22px] relative hover:border-edge2">
-          <CardHead
-            title="Net worth"
-            chip={
-              <Chip tone={unreal >= 0 ? "up" : "down"}>
-                {spent > 0 ? fmtPct(unrealPct) : "—"}
-              </Chip>
-            }
-          />
-          <div className="font-mono text-[clamp(20px,1.9vw,27px)] font-bold tabular-nums tracking-[-0.02em] text-fg">
-            {balance === null ? "…" : fmtUsd(net * k)}
-          </div>
-          <div className="text-[12.5px] text-mut mt-[5px]">
-            cash + <b className="font-semibold">{posCount} position{posCount === 1 ? "" : "s"}</b>
-          </div>
-          <svg width="92" height="34" viewBox="0 0 92 34" className="absolute right-[18px] bottom-4 opacity-90">
-            <path
-              d="M0 28 L12 24 24 26 36 18 48 20 60 12 72 14 84 6 92 8 V34 H0 Z"
-              fill="#35c08e"
-              opacity="0.12"
-              style={{ opacity: 0, animation: "fadein 1s .8s ease forwards" }}
-            />
-            <path
-              d="M0 28 L12 24 24 26 36 18 48 20 60 12 72 14 84 6 92 8"
-              fill="none"
-              stroke="#35c08e"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              style={{ strokeDasharray: 200, strokeDashoffset: 200, animation: "drawline 1.4s .5s ease forwards" }}
-            />
-          </svg>
-        </Card>
-
-        <Card delay={0.15} className="p-[22px] relative hover:border-edge2">
-          <CardHead title="Unrealized P&L" chip={<Chip tone="up">live</Chip>} />
-          <div
-            className={`font-mono text-[clamp(20px,1.9vw,27px)] font-bold tabular-nums tracking-[-0.02em] ${unreal >= 0 ? "text-up" : "text-down"}`}
-          >
-            {balance === null ? "…" : fmtUsdSigned(unreal * k)}
-          </div>
-          <div className="text-[12.5px] text-mut mt-[5px]">
-            across <b className="font-semibold">{posCount} open position{posCount === 1 ? "" : "s"}</b>
-          </div>
-          <svg width="92" height="34" viewBox="0 0 92 34" className="absolute right-[18px] bottom-4 opacity-90">
-            <path
-              d="M0 22 L14 25 26 19 40 21 52 13 64 17 78 9 92 11"
-              fill="none"
-              stroke="#35c08e"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              style={{ strokeDasharray: 200, strokeDashoffset: 200, animation: "drawline 1.4s .65s ease forwards" }}
-            />
-          </svg>
-        </Card>
-
-        <Card delay={0.22} className="p-[22px] relative hover:border-edge2">
-          <CardHead
-            title="AI engine"
-            chip={
-              <Chip tone={aiOnline ? "up" : aiChecking ? "amber" : "down"}>
-                {aiOnline ? "online" : aiChecking ? "checking" : "offline"}
-              </Chip>
-            }
-          />
-          <div className="font-mono text-[17px] font-bold pt-1.5 tracking-[-0.01em] text-fg">
-            Pinecone · FinBERT
-          </div>
-          <div className="text-[12.5px] text-mut mt-[5px]">
-            {aiHealth.lastCheck ? (
-              <>
-                last check{" "}
-                <b className="font-semibold">
-                  {aiHealth.lastCheck.toLocaleTimeString("en-US", { hour12: false })}
-                </b>
-              </>
-            ) : (
-              "first check in flight…"
-            )}
-          </div>
-        </Card>
-
-        <Card delay={0.29} className="p-[22px] relative hover:border-edge2">
-          <CardHead title="Market regime" chip={<Chip>SPY / VIX</Chip>} />
-          <div className="font-display italic font-[420] text-[25px] pt-0.5 text-fg">
-            {regime || "Unknown"}
-          </div>
-          <div className="text-[12.5px] text-mut mt-[5px]">
-            {lastSignal
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(238px,1fr))] gap-4">
+        <StatCard
+          delay={0.08}
+          label="Net worth"
+          icon={Wallet}
+          tone="peach"
+          value={loading ? "…" : fmtUsd(net * k)}
+          note={
+            <>
+              cash + {posCount} position{posCount === 1 ? "" : "s"}
+              {spent > 0 && (
+                <>
+                  {" · "}
+                  <span className={unreal >= 0 ? "text-up" : "text-down"}>{fmtPct(unrealPct)}</span>
+                </>
+              )}
+            </>
+          }
+        />
+        <StatCard
+          delay={0.15}
+          label="Unrealized P&L"
+          icon={Activity}
+          tone="mint"
+          value={loading ? "…" : fmtUsdSigned(unreal * k)}
+          valueClass={unreal >= 0 ? "text-up" : "text-down"}
+          note={`across ${posCount} open position${posCount === 1 ? "" : "s"}`}
+        />
+        <StatCard
+          delay={0.22}
+          label="AI engine"
+          icon={Cpu}
+          tone="sky"
+          value={<span className="text-[24px] leading-tight block">Pinecone · FinBERT</span>}
+          note={
+            <span className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className={`w-1.5 h-1.5 rounded-full ${aiOnline ? "bg-up" : aiChecking ? "bg-accent" : "bg-down"}`}
+              />
+              {aiOnline ? "online" : aiChecking ? "checking…" : "offline"}
+              {aiHealth.lastCheck
+                ? ` · ${aiHealth.lastCheck.toLocaleTimeString("en-US", { hour12: false })}`
+                : ""}
+            </span>
+          }
+        />
+        <StatCard
+          delay={0.29}
+          label="Market regime"
+          icon={Gauge}
+          tone="stone"
+          value={regime || "Unknown"}
+          note={
+            lastSignal
               ? `last read from ${lastSignal.symbol} · risk ${lastSignal.riskPct}%`
-              : "run the engine to detect the regime"}
-          </div>
-        </Card>
+              : "run the engine to detect the regime"
+          }
+        />
       </div>
 
-      {/* equity + conviction + activity */}
-      <div className="flex flex-wrap gap-[18px] mt-[18px]">
-        <Card delay={0.38} className="flex-[2_1_480px] min-h-[380px] flex flex-col p-[22px]">
-          <CardHead title="Portfolio equity · 30 days" chip={<Chip>marked to paper</Chip>} className="!mb-2" />
-          <div className="flex-1 relative min-h-[280px]">
+      {/* equity + conviction */}
+      <div className="flex flex-wrap gap-4 mt-4">
+        <Card delay={0.38} className="flex-[2_1_520px] flex flex-col p-[26px]">
+          <CardHead title="Portfolio equity" chip={<Chip>30 days · marked to paper</Chip>} />
+          <div className="flex-1 relative min-h-[300px] mt-1">
             <EquityChart netWorth={net || null} />
           </div>
         </Card>
 
-        <Card delay={0.46} className="flex-[1_1_280px] flex flex-col p-[22px]">
-          <CardHead title="Conviction" chip={<Chip tone="amber">ensemble v5</Chip>} className="!mb-2.5" />
-          <div className="flex justify-center pt-3.5 pb-1">
+        <Card delay={0.46} className="flex-[1_1_300px] flex flex-col p-[26px]">
+          <CardHead title="Conviction" chip={<Chip>ensemble v5</Chip>} />
+          <div className="flex justify-center pt-[22px] pb-1.5">
             <ConvictionDial
               signal={lastSignal?.signal}
               confidence={lastSignal?.confidence || 0}
               isRunning={isAlgoRunning}
-              width={190}
+              width={200}
             />
           </div>
-          <div className="font-mono text-[11px] text-dim text-center mt-1.5">
-            risk sizing{" "}
-            <b className="text-mut font-medium">
-              {lastSignal ? `${lastSignal.riskPct}% of capital` : "—"}
-            </b>
+          <div className="font-mono text-[11.5px] text-faint text-center">
+            risk sizing · {lastSignal ? `${lastSignal.riskPct}% of capital` : "—"}
           </div>
           <button
+            type="button"
             onClick={onOpenEngine}
-            className="mt-auto w-full h-11 rounded-[10px] border-0 relative overflow-hidden bg-gradient-to-r from-amber to-amber2 text-[#1a1206] font-semibold text-sm tracking-[0.04em] font-sans transition-[filter,box-shadow,transform] duration-200 hover:brightness-110 hover:shadow-[0_6px_24px_rgba(242,169,59,0.28)] active:scale-[0.98] cursor-pointer"
+            className="mt-auto w-full h-[50px] border-0 cursor-pointer rounded-full bg-ink text-card text-[11.5px] font-bold tracking-[0.14em] uppercase transition-[background-color,color,box-shadow,transform] duration-200 hover:bg-accent hover:text-white hover:shadow-[0_10px_26px_var(--tv-accent-soft)] active:scale-[0.97]"
           >
-            Open AI engine →
+            Open AI engine
           </button>
         </Card>
-
-        <LogPanel
-          logs={logs}
-          title="Recent activity"
-          delay={0.54}
-          className="flex-[1_1_100%]"
-          height="h-[120px]"
-        />
       </div>
+
+      <LogPanel logs={logs} title="Recent activity" delay={0.54} className="mt-4" height="h-[132px]" />
     </div>
   );
 }

@@ -1,45 +1,264 @@
 @import "tailwindcss";
 
-/* ── Tradeverse quant-terminal theme ─────────────────────────────────── */
-@theme {
-  /* palette */
-  --color-ink: #0b0e13;        /* page background */
-  --color-panel: #11151d;      /* card background */
-  --color-panel2: #0e1119;     /* inset card background */
-  --color-term: #0a0c10;       /* terminal background */
-  --color-edge: #222a37;       /* card border */
-  --color-edge2: #2c3543;      /* stronger border */
-  --color-line: #1c2330;       /* hairline border */
-  --color-row: #1a2130;        /* table row divider */
-  --color-hover: #151a24;      /* hover / active surface */
-  --color-fg: #ece9e2;         /* primary text */
-  --color-mut: #7e8795;        /* secondary text */
-  --color-dim: #566070;        /* tertiary text */
-  --color-amber: #f2a93b;      /* brand accent */
-  --color-amber2: #d97f1e;     /* brand accent dark */
-  --color-up: #35c08e;         /* gains */
-  --color-down: #e25c5c;       /* losses */
-  --color-blue: #5b8def;
-  --color-violet: #9a6ff0;
-  --color-termfg: #79c79e;     /* terminal default text */
+/* ═══════════════════════════════════════════════════════════════════════
+   Tradeverse — warm-paper trading desk
+   ───────────────────────────────────────────────────────────────────────
+   Layer 1/2 tokens live on :root as --tv-*; Tailwind utilities are mapped
+   onto them with `@theme inline`, so every utility resolves at runtime and
+   flipping [data-theme] re-themes the whole app with no re-render.
+   Components must never reference a --tv-* var directly when a utility
+   exists (bg-card, text-muted, border-line, …).
+   ══════════════════════════════════════════════════════════════════════ */
 
-  /* fonts */
-  --font-display: "Fraunces", Georgia, serif;
+:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --tv-page: #edebe6;
+  --tv-card: #ffffff;
+  --tv-subtle: #faf9f7;
+  --tv-hover: #f4f2ee;
+
+  /* lines */
+  --tv-line: #e6e3dd;
+  --tv-line-strong: #e0ddd6;
+  --tv-line-soft: #f0eeea;
+  --tv-grid: #eeece7;
+
+  /* text */
+  --tv-ink: #16181c;
+  --tv-muted: #6f7480;
+  --tv-faint: #9aa0ac;
+
+  /* brand + status */
+  --tv-accent: #f0561d;
+  --tv-accent-soft: rgba(240, 86, 29, 0.28);
+  --tv-halo: rgba(240, 86, 29, 0.16);
+  --tv-up: #12855c;
+  --tv-down: #d8452b;
+
+  /* tinted chips / icon tiles */
+  --tv-mint: #d3e7dd;
+  --tv-mint-fg: #0f6647;
+  --tv-peach: #f6dfc8;
+  --tv-sky: #dfe3f2;
+  --tv-stone: #eae7e1;
+  --tv-bear: #fbe0d9;
+  --tv-bear-fg: #b8371f;
+  --tv-soft-down: #fbe6e1;
+  --tv-soft-down-line: #f3c9c0;
+
+  /* terminal panel — stays dark in both themes by design */
+  --tv-panel: #16181c;
+  --tv-panel-ink: #f4f2ee;
+  --tv-panel-faint: #8a8f99;
+  --tv-panel-line: #2e3138;
+  --tv-panel-log: #d7d3cb;
+
+  /* chrome */
+  --tv-header: rgba(237, 235, 230, 0.88);
+  --tv-thumb: #d8d4cc;
+  --tv-track: #eae7e1;
+  --tv-toggle-off: #d8d4cc;
+  --tv-lift: rgba(22, 24, 28, 0.07);
+  --tv-area: rgba(22, 24, 28, 0.05);
+
+  /* categorical ramp for allocation segments */
+  --tv-seg-1: #f0561d;
+  --tv-seg-2: #16181c;
+  --tv-seg-3: #e0b088;
+  --tv-seg-4: #9fbfb0;
+  --tv-seg-5: #b9b4aa;
+  --tv-seg-6: #8d94a3;
+  --tv-seg-cash: #ddd9d2;
+}
+
+/* Dark is a re-derivation, not an inversion: surfaces step up in lightness,
+   the accent desaturates, and shadows give way to borders. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --tv-page: #101216;
+  --tv-card: #17191e;
+  --tv-subtle: #1b1e23;
+  --tv-hover: #20242b;
+
+  --tv-line: #25282f;
+  --tv-line-strong: #2b2f37;
+  --tv-line-soft: #1f2228;
+  --tv-grid: #22252b;
+
+  --tv-ink: #f2f0ec;
+  --tv-muted: #a7adb8;
+  --tv-faint: #767c88;
+
+  --tv-accent: #ff6a33;
+  --tv-accent-soft: rgba(255, 106, 51, 0.3);
+  --tv-halo: rgba(255, 106, 51, 0.22);
+  --tv-up: #35c08e;
+  --tv-down: #ef7a63;
+
+  --tv-mint: #13332a;
+  --tv-mint-fg: #5cc79a;
+  --tv-peach: #33271b;
+  --tv-sky: #1c2130;
+  --tv-stone: #23262c;
+  --tv-bear: #331b17;
+  --tv-bear-fg: #f0917c;
+  --tv-soft-down: #331b17;
+  --tv-soft-down-line: #4a2721;
+
+  --tv-panel: #0a0b0e;
+  --tv-panel-ink: #f2f0ec;
+  --tv-panel-faint: #767c88;
+  --tv-panel-line: #22252b;
+  --tv-panel-log: #c8c4bc;
+
+  --tv-header: rgba(16, 18, 22, 0.86);
+  --tv-thumb: #33383f;
+  --tv-track: #2b2f37;
+  --tv-toggle-off: #3a3f48;
+  --tv-lift: rgba(0, 0, 0, 0.5);
+  --tv-area: rgba(255, 255, 255, 0.05);
+
+  --tv-seg-1: #ff6a33;
+  --tv-seg-2: #f2f0ec;
+  --tv-seg-3: #d8a173;
+  --tv-seg-4: #6fae95;
+  --tv-seg-5: #8b8579;
+  --tv-seg-6: #7c8494;
+  --tv-seg-cash: #2b2f37;
+}
+
+/* System preference wins until the user picks a theme explicitly. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --tv-page: #101216;
+    --tv-card: #17191e;
+    --tv-subtle: #1b1e23;
+    --tv-hover: #20242b;
+
+    --tv-line: #25282f;
+    --tv-line-strong: #2b2f37;
+    --tv-line-soft: #1f2228;
+    --tv-grid: #22252b;
+
+    --tv-ink: #f2f0ec;
+    --tv-muted: #a7adb8;
+    --tv-faint: #767c88;
+
+    --tv-accent: #ff6a33;
+    --tv-accent-soft: rgba(255, 106, 51, 0.3);
+    --tv-halo: rgba(255, 106, 51, 0.22);
+    --tv-up: #35c08e;
+    --tv-down: #ef7a63;
+
+    --tv-mint: #13332a;
+    --tv-mint-fg: #5cc79a;
+    --tv-peach: #33271b;
+    --tv-sky: #1c2130;
+    --tv-stone: #23262c;
+    --tv-bear: #331b17;
+    --tv-bear-fg: #f0917c;
+    --tv-soft-down: #331b17;
+    --tv-soft-down-line: #4a2721;
+
+    --tv-panel: #0a0b0e;
+    --tv-panel-ink: #f2f0ec;
+    --tv-panel-faint: #767c88;
+    --tv-panel-line: #22252b;
+    --tv-panel-log: #c8c4bc;
+
+    --tv-header: rgba(16, 18, 22, 0.86);
+    --tv-thumb: #33383f;
+    --tv-track: #2b2f37;
+    --tv-toggle-off: #3a3f48;
+    --tv-lift: rgba(0, 0, 0, 0.5);
+    --tv-area: rgba(255, 255, 255, 0.05);
+
+    --tv-seg-1: #ff6a33;
+    --tv-seg-2: #f2f0ec;
+    --tv-seg-3: #d8a173;
+    --tv-seg-4: #6fae95;
+    --tv-seg-5: #8b8579;
+    --tv-seg-6: #7c8494;
+    --tv-seg-cash: #2b2f37;
+  }
+}
+
+@theme inline {
+  /* surfaces */
+  --color-page: var(--tv-page);
+  --color-card: var(--tv-card);
+  --color-subtle: var(--tv-subtle);
+  --color-hover: var(--tv-hover);
+
+  /* lines */
+  --color-line: var(--tv-line);
+  --color-line-strong: var(--tv-line-strong);
+  --color-line-soft: var(--tv-line-soft);
+  --color-grid: var(--tv-grid);
+
+  /* text */
+  --color-ink: var(--tv-ink);
+  --color-muted: var(--tv-muted);
+  --color-faint: var(--tv-faint);
+
+  /* brand + status */
+  --color-accent: var(--tv-accent);
+  --color-up: var(--tv-up);
+  --color-down: var(--tv-down);
+
+  /* tints */
+  --color-mint: var(--tv-mint);
+  --color-mint-fg: var(--tv-mint-fg);
+  --color-peach: var(--tv-peach);
+  --color-sky: var(--tv-sky);
+  --color-stone: var(--tv-stone);
+  --color-bear: var(--tv-bear);
+  --color-bear-fg: var(--tv-bear-fg);
+  --color-soft-down: var(--tv-soft-down);
+  --color-soft-down-line: var(--tv-soft-down-line);
+
+  /* terminal panel */
+  --color-panel: var(--tv-panel);
+  --color-panel-ink: var(--tv-panel-ink);
+  --color-panel-faint: var(--tv-panel-faint);
+  --color-panel-line: var(--tv-panel-line);
+  --color-panel-log: var(--tv-panel-log);
+
+  /* type */
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --font-sans: "Spline Sans", system-ui, sans-serif;
 }
 
 html,
 body {
   margin: 0;
   padding: 0;
-  background: #0b0e13;
   min-height: 100%;
+  background: var(--tv-page);
+}
+
+body {
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease;
 }
 
 ::selection {
-  background: #f2a93b;
-  color: #16100a;
+  background: var(--tv-accent);
+  color: #ffffff;
+}
+
+/* Focus ring — visible on every surface, in both themes. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--tv-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 /* range sliders (engine weights, bot config) */
@@ -48,43 +267,49 @@ input[type="range"] {
   appearance: none;
   height: 3px;
   border-radius: 3px;
-  background: #2c3543;
+  background: var(--tv-track);
   outline: none;
   width: 100%;
   margin: 0;
+  transition: background 0.45s ease;
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
-  background: #f2a93b;
-  border: 3px solid #0b0e13;
-  box-shadow: 0 0 0 1px #f2a93b;
+  background: var(--tv-ink);
+  border: 3px solid var(--tv-card);
+  box-shadow:
+    0 0 0 1px var(--tv-line-strong),
+    0 2px 6px rgba(0, 0, 0, 0.14);
   cursor: grab;
-  transition: transform 0.15s;
+  transition: transform 0.18s cubic-bezier(0.3, 0, 0.2, 1);
 }
 input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.25);
+  transform: scale(1.28);
 }
 input[type="range"]::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
-  background: #f2a93b;
-  border: 3px solid #0b0e13;
-  box-shadow: 0 0 0 1px #f2a93b;
+  background: var(--tv-ink);
+  border: 3px solid var(--tv-card);
+  box-shadow:
+    0 0 0 1px var(--tv-line-strong),
+    0 2px 6px rgba(0, 0, 0, 0.14);
   cursor: grab;
 }
 
 /* scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2c3543;
-  border-radius: 8px;
+  background: var(--tv-thumb);
+  border-radius: 9px;
+  border: 2px solid var(--tv-page);
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -102,13 +327,13 @@ input[type="range"]::-moz-range-thumb {
     opacity: 1;
   }
   50% {
-    opacity: 0.25;
+    opacity: 0.2;
   }
 }
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
@@ -125,18 +350,18 @@ input[type="range"]::-moz-range-thumb {
     opacity: 1;
   }
 }
-@keyframes scan {
-  from {
-    background-position: 0 -120%;
+@keyframes sweep {
+  0% {
+    transform: translateY(-100%);
   }
-  to {
-    background-position: 0 220%;
+  100% {
+    transform: translateY(400%);
   }
 }
 @keyframes lfade {
   from {
     opacity: 0;
-    transform: translateX(-6px);
+    transform: translateX(-8px);
   }
   to {
     opacity: 1;
@@ -155,10 +380,10 @@ input[type="range"]::-moz-range-thumb {
 /* ── animation helpers (use --d for stagger delay) ───────────────────── */
 .anim-rise {
   opacity: 0;
-  animation: rise 0.6s var(--d, 0.02s) cubic-bezier(0.3, 0, 0.2, 1) forwards;
+  animation: rise 0.7s var(--d, 0.02s) cubic-bezier(0.25, 0, 0.15, 1) forwards;
 }
 .anim-tape {
-  animation: tape 38s linear infinite;
+  animation: tape 46s linear infinite;
   will-change: transform;
 }
 .anim-pulse-soft {
@@ -169,23 +394,24 @@ input[type="range"]::-moz-range-thumb {
 }
 .anim-lfade {
   opacity: 0;
-  animation: lfade 0.3s ease forwards;
+  animation: lfade 0.34s ease forwards;
 }
 .anim-grow {
   transform-origin: left;
-  animation: grow 1s var(--d, 0.4s) cubic-bezier(0.3, 0, 0.2, 1) both;
+  animation: grow 1.1s var(--d, 0.45s) cubic-bezier(0.25, 0, 0.15, 1) both;
 }
-.anim-scan {
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(242, 169, 59, 0.06) 48%,
-    rgba(242, 169, 59, 0.13) 50%,
-    rgba(242, 169, 59, 0.06) 52%,
-    transparent 100%
-  );
-  background-size: 100% 240%;
-  animation: scan 3.4s linear infinite;
+/* Radar sweep across the auto-pilot panel while the bot is armed. */
+.anim-sweep {
+  background: linear-gradient(180deg, transparent, var(--tv-accent-soft), transparent);
+  animation: sweep 3.6s linear infinite;
+}
+
+/* Hide the scrollbar on the horizontally scrollable nav rail. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

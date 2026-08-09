@@ -10,10 +10,7 @@ import { useAiHealth } from "../hooks/useAiHealth";
 import { useAlgoExecution } from "../hooks/useAlgoExecution";
 import { useBot } from "../hooks/useBot";
 
-import Sidebar from "../components/layout/Sidebar";
-import { PAGES } from "../constants/nav";
-import Topbar from "../components/layout/Topbar";
-import TickerTape from "../components/layout/TickerTape";
+import TopNav from "../components/layout/TopNav";
 
 import Overview from "./dashboard/Overview";
 import Markets from "./dashboard/Markets";
@@ -27,7 +24,6 @@ export default function Dashboard() {
 
   // --- UI state ---
   const [page, setPage] = useState("overview");
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSymbol, setActiveSymbol] = useState("TSLA");
 
   // Display name captured at login (purely cosmetic).
@@ -105,100 +101,86 @@ export default function Dashboard() {
 
   const handleNavigate = (id) => {
     setPage(id);
-    setIsMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const pageTitle = PAGES.find((p) => p.id === page)?.title || "Command deck";
-
   return (
-    <div
-      className="flex h-screen text-fg font-sans text-[15px] overflow-hidden bg-ink"
-      style={{
-        backgroundImage:
-          "radial-gradient(1100px 520px at 75% -10%, rgba(242,169,59,.05), transparent 60%)",
-      }}
-    >
-      <Sidebar
+    <div className="min-h-screen flex flex-col bg-page text-ink font-sans text-[15px] transition-colors duration-500">
+      <TopNav
         page={page}
         onNavigate={handleNavigate}
+        onNewOrder={() => handleNavigate("markets")}
         onLogout={handleLogout}
-        isOpen={isMenuOpen}
-        onClose={() => setIsMenuOpen(false)}
+        balance={balance}
         username={username}
+        livePrices={livePrices}
       />
 
-      <div className="flex-1 flex flex-col min-w-0">
-        <Topbar title={pageTitle} balance={balance} onOpenMenu={() => setIsMenuOpen(true)} />
-        <TickerTape livePrices={livePrices} />
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-7 pt-10 pb-20">
+        {page === "overview" && (
+          <Overview
+            username={username}
+            balance={balance}
+            portfolio={portfolio}
+            livePrices={livePrices}
+            aiHealth={aiHealth}
+            lastSignal={lastSignal}
+            isAlgoRunning={isAlgoRunning}
+            logs={logs}
+            onOpenEngine={() => handleNavigate("engine")}
+          />
+        )}
+        {page === "markets" && (
+          <Markets
+            activeSymbol={activeSymbol}
+            setActiveSymbol={setActiveSymbol}
+            livePrices={livePrices}
+            tradeQuantity={tradeQuantity}
+            setTradeQuantity={setTradeQuantity}
+            onBuy={buy}
+            onSell={sell}
+            logs={logs}
+          />
+        )}
+        {page === "portfolio" && (
+          <PortfolioPage balance={balance} portfolio={portfolio} livePrices={livePrices} />
+        )}
+        {page === "engine" && (
+          <Engine
+            activeSymbol={activeSymbol}
+            weights={weights}
+            setters={{
+              sentiment: setSentimentWeight,
+              rsi: setRsiWeight,
+              ma: setMaWeight,
+            }}
+            lastSignal={lastSignal}
+            isAlgoRunning={isAlgoRunning}
+            onExecute={runAlgorithm}
+            logs={logs}
+          />
+        )}
+        {page === "autopilot" && (
+          <Autopilot
+            isBotActive={isBotActive}
+            setIsBotActive={setIsBotActive}
+            botTargets={botTargets}
+            toggleBotTarget={toggleBotTarget}
+            maxCapital={maxCapital}
+            setMaxCapital={setMaxCapital}
+            stopLoss={stopLoss}
+            setStopLoss={setStopLoss}
+            takeProfit={takeProfit}
+            setTakeProfit={setTakeProfit}
+            logs={logs}
+          />
+        )}
 
-        <div className="flex-1 overflow-y-auto px-4 sm:px-7 pt-[30px] pb-[60px]">
-          <div className="max-w-[1240px] mx-auto">
-            {page === "overview" && (
-              <Overview
-                username={username}
-                balance={balance}
-                portfolio={portfolio}
-                livePrices={livePrices}
-                aiHealth={aiHealth}
-                lastSignal={lastSignal}
-                isAlgoRunning={isAlgoRunning}
-                logs={logs}
-                onOpenEngine={() => setPage("engine")}
-              />
-            )}
-            {page === "markets" && (
-              <Markets
-                activeSymbol={activeSymbol}
-                setActiveSymbol={setActiveSymbol}
-                livePrices={livePrices}
-                tradeQuantity={tradeQuantity}
-                setTradeQuantity={setTradeQuantity}
-                onBuy={buy}
-                onSell={sell}
-                logs={logs}
-              />
-            )}
-            {page === "portfolio" && (
-              <PortfolioPage balance={balance} portfolio={portfolio} livePrices={livePrices} />
-            )}
-            {page === "engine" && (
-              <Engine
-                activeSymbol={activeSymbol}
-                weights={weights}
-                setters={{
-                  sentiment: setSentimentWeight,
-                  rsi: setRsiWeight,
-                  ma: setMaWeight,
-                }}
-                lastSignal={lastSignal}
-                isAlgoRunning={isAlgoRunning}
-                onExecute={runAlgorithm}
-                logs={logs}
-              />
-            )}
-            {page === "autopilot" && (
-              <Autopilot
-                isBotActive={isBotActive}
-                setIsBotActive={setIsBotActive}
-                botTargets={botTargets}
-                toggleBotTarget={toggleBotTarget}
-                maxCapital={maxCapital}
-                setMaxCapital={setMaxCapital}
-                stopLoss={stopLoss}
-                setStopLoss={setStopLoss}
-                takeProfit={takeProfit}
-                setTakeProfit={setTakeProfit}
-                logs={logs}
-              />
-            )}
-
-            <div className="mt-[38px] flex justify-between flex-wrap gap-2 font-mono text-[11px] text-dim">
-              <span>tradeverse · paper trading simulator</span>
-              <span>signals are simulated — not financial advice</span>
-            </div>
-          </div>
+        <div className="mt-12 pt-[22px] border-t border-line-strong flex justify-between flex-wrap gap-2.5 font-mono text-[11px] text-faint">
+          <span>tradeverse · paper trading simulator</span>
+          <span>signals are simulated — not financial advice</span>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

@@ -11,9 +11,9 @@ export default function ProtectedRoute({ children }) {
 
   if (isChecking) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-ink text-fg">
-        <span className="font-mono text-[11px] tracking-[0.22em] uppercase text-dim flex items-center gap-2.5">
-          <span className="inline-block w-[7px] h-[7px] rounded-full bg-amber anim-pulse-soft" />
+      <div className="min-h-screen flex items-center justify-center bg-page font-sans">
+        <span className="font-mono text-[11px] tracking-[0.18em] uppercase text-faint flex items-center gap-2.5">
+          <span aria-hidden="true" className="w-[7px] h-[7px] rounded-full bg-accent anim-pulse-soft" />
           checking session…
         </span>
       </div>

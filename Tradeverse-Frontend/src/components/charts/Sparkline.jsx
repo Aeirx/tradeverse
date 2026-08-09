@@ -18,8 +18,8 @@ function mulberry32(seed) {
   };
 }
 
-/** Decorative 56×22 sparkline, trending up or down to match the change%. */
-export default function Sparkline({ symbol, up = true }) {
+/** Decorative sparkline, trending up or down to match the change%. */
+export default function Sparkline({ symbol, up = true, width = 54, height = 22 }) {
   const d = useMemo(() => {
     const rnd = mulberry32(hash(symbol + (up ? "+" : "-")));
     let v = up ? 16 : 6;
@@ -32,14 +32,14 @@ export default function Sparkline({ symbol, up = true }) {
   }, [symbol, up]);
 
   return (
-    <svg width="56" height="22" viewBox="0 0 56 22" className="overflow-visible shrink-0">
+    <svg width={width} height={height} viewBox="0 0 56 22" className="overflow-visible shrink-0">
       <path
         d={d}
         fill="none"
-        stroke={up ? "#35c08e" : "#e25c5c"}
-        strokeWidth="1.5"
+        strokeWidth="1.4"
         strokeLinecap="round"
         strokeLinejoin="round"
+        style={{ stroke: up ? "var(--tv-up)" : "var(--tv-down)", transition: "stroke .45s ease" }}
       />
     </svg>
   );
